@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>魔王重生：从零开始的经营之旅</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    
+    <style>
+        /* 魔物卡片上的小装备按钮 */
+        .btn-equip {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid #444;
+            color: #ccc;
+            padding: 6px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            cursor: pointer;
+            text-align: center;
+            transition: background 0.2s;
+        }
+        .btn-equip:active {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        /* 底部操作区双按钮布局 */
+        .floating-action-area {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            background: linear-gradient(to top, #191a21 80%, transparent);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="intro-layer" class="hidden">
+        <div class="intro-content">
+            <div id="intro-text"></div>
+            <button id="intro-btn" class="btn-primary big-btn hidden">觉醒</button>
+        </div>
+    </div>
+
+    <header id="top-bar">
+        <div class="res-container">
+            <div class="res-pill fear" title="恐惧孢子">
+                <span class="icon">👿</span>
+                <span id="res-fear">0</span>
+            </div>
+            <div class="res-pill iron" title="魔铁矿">
+                <span class="icon">⛏️</span>
+                <span id="res-iron">0</span>
+            </div>
+            <div class="res-pill gold" title="人类货币">
+                <span class="icon">💰</span>
+                <span id="res-gold">0</span>
+            </div>
+        </div>
+        
+        <div class="header-right">
+            <div class="date-tag">📅 <span id="game-time">第 1 天</span></div>
+            <button id="btn-settings" onclick="Game.UI.toggleSystemMenu()">⚙️</button>
+        </div>
+    </header>
+
+    <main id="main-content">
+        
+        <section id="view-buildings" class="active-view">
+            <div class="section-title">🏰 领地建设</div>
+            <div id="building-list" class="grid-container">
+                </div>
+        </section>
+
+        <section id="view-monsters" class="hidden-view">
+            <div class="section-title">👹 魔物军团</div>
+            
+            <div id="total-power-panel" class="power-card">
+                </div>
+
+            <div id="monster-list" class="grid-container">
+                </div>
+            
+            <div class="floating-action-area">
+                <button id="btn-recruit" class="btn-recruit btn-primary" style="flex:1;">
+                    🔮 招募 (500孢子)
+                </button>
+                
+                <button class="btn-recruit btn-primary" style="flex:1; background:linear-gradient(45deg, #44475a, #6272a4);" onclick="Game.UI.openBlacksmith()">
+                    ⚒️ 打造装备
+                </button>
+            </div>
+        </section>
+
+        <section id="view-employees" class="hidden-view">
+            <div class="section-title">👨‍💼 员工管理</div>
+            
+            <div style="display: flex; gap: 10px; margin: 10px;">
+                <button class="btn-primary" style="flex: 1;" onclick="Game.Employees.showCaptives()">🎯 俘虏管理</button>
+                <button class="btn-primary" style="flex: 1;" onclick="Game.Employees.showEmployees()">👨‍💼 员工列表</button>
+            </div>
+            
+            <div id="employee-content">
+                <!-- 员工管理内容将通过JS动态生成 -->
+            </div>
+        </section>
+        
+        <div style="height: 100px;"></div>
+    </main>
+
+    <div id="building-details" class="bottom-sheet hidden">
+        <div class="sheet-content">
+            <h3 id="detail-name">建筑名称</h3>
+            <p id="detail-desc">描述</p>
+            <button id="btn-upgrade" class="btn-primary big-btn">升级</button>
+            <button class="btn-close" onclick="document.getElementById('building-details').classList.add('hidden')">关闭</button>
+        </div>
+    </div>
+
+    <div id="modal-event" class="modal hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="event-title">事件标题</h3>
+            </div>
+            <div class="modal-body">
+                <div id="event-desc">内容...</div>
+            </div>
+            <div id="event-options" class="modal-footer">
+                </div>
+        </div>
+    </div>
+
+    <div id="modal-system" class="modal hidden">
+        <div class="modal-box" style="max-width: 300px;">
+            <div class="modal-header">
+                <h3>系统菜单</h3>
+            </div>
+            <div class="modal-body" style="display:flex; flex-direction:column; gap:15px; padding:30px 20px;">
+                <button class="btn-primary" onclick="Game.Main.manualSave()">
+                    💾 保存进度
+                </button>
+                <button class="btn-primary" onclick="location.reload()" style="background-color: #6272a4;">
+                    📂 读取存档 (刷新)
+                </button>
+                <button class="btn-primary" onclick="Game.State.resetGame()" style="background-color: #ff5555;">
+                    ☠️ 删除存档重来
+                </button>
+                <hr style="border-color:#444; width:100%">
+                <button class="btn-close" onclick="Game.UI.toggleSystemMenu()">
+                    关闭菜单
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer id="bottom-bar">
+        <button onclick="Game.UI.switchView('buildings')" class="nav-btn active">
+            <span class="nav-icon">🏰</span>
+            <span class="nav-text">建设</span>
+        </button>
+        
+        <button onclick="Game.UI.switchView('employees')" class="nav-btn">
+            <span class="nav-icon">👨‍💼</span>
+            <span class="nav-text">员工</span>
+        </button>
+        
+        <div class="next-turn-wrapper">
+            <button onclick="Game.Main.endDay()" class="btn-next-turn">
+                🌙<br>下回合
+            </button>
+        </div>
+
+        <button onclick="Game.UI.switchView('monsters')" class="nav-btn">
+            <span class="nav-icon">👹</span>
+            <span class="nav-text">军团</span>
+        </button>
+    </footer>
+
+    <script src="js/config.js"></script>    
+    <script src="js/state.js"></script>     
+    <script src="js/ui.js"></script>        
+    <script src="js/buildings.js"></script> 
+    <script src="js/monsters.js"></script>
+    <script src="js/research.js"></script>  
+    <script src="js/market.js"></script>    
+    <script src="js/combat.js"></script>    
+    <script src="js/events.js"></script>    
+    <script src="js/employees.js"></script>    
+    <script src="js/intro.js"></script>     
+    <script src="js/main.js"></script>      
+
+</body>
+</html>
